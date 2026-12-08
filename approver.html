@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="robots" content="noindex">
+<title>Approver Portal / অনুমোদন পোর্টাল</title>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- JSF P4B Approver Portal: password + Google Authenticator; Approve / Reject only. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* P12 "Ledger & Brass" theme (shared with the Admin app and Member Portal) */
+:root{--ink:#17212b;--muted:#5d6a65;--paper:#f3f5f2;--surface:#fff;--line:#d9dfda;--line2:#c7d0ca;--primary:#0f5546;--primary-ink:#0a3d32;--brass:#a8782a;
+--in:#1e7a4c;--in-bg:#e7f3ec;--out:#b3261e;--out-bg:#fbeae8;--memo:#2f5a85;--memo-bg:#e8eff6;--control:#6b4296;--control-bg:#f0eaf7;--wait:#9a5b00;--wait-bg:#fcf0dc;--neutral:#5d6a65;--neutral-bg:#eef1ef}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "IBM Plex Sans","Noto Sans Bengali","Segoe UI","Nirmala UI",Arial,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:var(--primary-ink);color:#fff;border-bottom:3px solid var(--brass)}
+.hbar{max-width:1000px;margin:0 auto;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.mark{width:40px;height:40px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font-weight:700;color:#f1d9a6;font-size:18px;flex:none}
+header h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.1px}header p{margin:2px 0 0;color:#c9dbd4;font-size:13px}
+main{max-width:1000px;margin:22px auto 40px;padding:0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--primary-ink)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:#33413c}
+input,textarea{width:100%;padding:10px 11px;border:1px solid var(--line2);border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+textarea{min-height:60px;resize:vertical}
+button{border:1px solid transparent;border-radius:7px;padding:9px 16px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer;margin-top:12px}
+.primary{background:var(--primary);color:#fff}.primary:hover{background:var(--primary-ink)}
+.ok{background:var(--in);color:#fff}.ok:hover{background:#155f3a}
+.no{background:#fff;color:var(--out);border-color:#e4b4ae}.no:hover{background:var(--out-bg)}
+.ghost{background:#fff;color:var(--primary-ink);border-color:var(--line2)}.ghost:hover{background:var(--neutral-bg)}
+button:disabled{opacity:.55;cursor:wait}
+.msg{padding:10px 12px;border-radius:7px;margin-top:12px;font-size:14px;display:none;border:1px solid transparent}
+.msg.err{display:block;background:var(--out-bg);color:#8a1c15;border-color:#efc9c4}.msg.ok{display:block;background:var(--in-bg);color:#155f3a;border-color:#c4e2d0}
+.muted{color:var(--muted);font-size:13px}.mono{font-family:"IBM Plex Mono",Consolas,monospace;font-size:16px;letter-spacing:1px;background:var(--neutral-bg);padding:8px 10px;border-radius:7px;word-break:break-all}
+.hide{display:none}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.toolbar button{margin-top:0}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;border:1px solid transparent}
+.k-IN{--k:var(--in);--kb:var(--in-bg)}.k-OUT{--k:var(--out);--kb:var(--out-bg)}.k-MOVE,.k-MEMO{--k:var(--memo);--kb:var(--memo-bg)}.k-MEMBER{--k:var(--primary);--kb:#e4efeb}
+.k-EXIT{--k:var(--wait);--kb:var(--wait-bg)}.k-CONTROL{--k:var(--control);--kb:var(--control-bg)}.k-SETUP,.k-OTHER{--k:var(--neutral);--kb:var(--neutral-bg)}
+.pill{color:var(--k);background:var(--kb)}
+.req{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.req-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.req-title{font-size:17px;font-weight:600;margin:6px 0 0;color:var(--ink)}.req-title small{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
+.amt{font-size:22px;font-weight:700;color:var(--k);white-space:nowrap;text-align:right}.amt small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.who{margin-top:6px;font-weight:600;color:#2a3833}
+.dl{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:4px 14px;font-size:14px;margin:12px 0 4px;padding:10px 12px;background:#fafbfa;border:1px solid var(--line);border-radius:7px}
+.dl dt{color:var(--muted)}.dl dd{margin:0;word-break:break-word}
+.meta{font-size:12.5px;color:var(--muted);margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.bt{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}.bt th,.bt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.bt th{background:#f6f8f7;color:var(--muted);font-weight:600}.bt td.n{text-align:right}
+@media (max-width:640px){.req-head{flex-direction:column}.amt{text-align:left}.dl{grid-template-columns:1fr}}
+
+/* P18 (owner's design board): NirvorAgami palette — primary #0B6E4F / #0F9D58 / #0A4D39, base #F8FAFC / #E2E8F0, text #0F172A. */
+body{background:#F8FAFC;color:#0F172A}
+header{background:linear-gradient(115deg,#0A4D39 0%,#0B6E4F 70%,#0F9D58 100%)!important;border-bottom:4px solid #D4A72C!important}
+.mark,.pmark{width:46px!important;height:46px!important;border-radius:12px!important;border:0!important;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.mark svg,.pmark svg{display:block}
+button.ok,.ok{background:#0B6E4F;border-color:#0B6E4F}button.no,.no{background:#fff;color:#DC2626;border:1px solid #FCA5A5}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #0F9D58!important;outline-offset:1px}
+.card,.req,.box,section{border-radius:14px}
+.flogo{display:inline-grid;vertical-align:middle;margin-right:6px}.flogo svg{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header><div class="hbar"><div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 120 120" role="img" aria-label="Banyan"><circle cx="60" cy="38" r="17" fill="#FFFFFF"></circle><circle cx="42" cy="50" r="15" fill="#FFFFFF"></circle><circle cx="78" cy="50" r="15" fill="#FFFFFF"></circle><circle cx="60" cy="56" r="13" fill="#FFFFFF"></circle><circle cx="60" cy="42" r="6" fill="#E9C46A"></circle><path d="M60 64 V92" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path><path d="M36 104 Q50 104 60 92 Q70 104 84 104 M48 104 Q56 102 60 92 Q64 102 72 104" fill="none" stroke="#E9C46A" stroke-width="4.5" stroke-linecap="round"></path></svg></div><div><h1 id="title">অনুমোদন পোর্টাল · Approver Portal</h1><p>Check each request against its evidence, then approve or reject it. Every decision is recorded with your note.</p></div></div></header>
+<main>
+  <section class="card" id="login">
+    <h2>Log in</h2>
+    <label>Approver ID</label><input id="l-id" placeholder="APV-001" autocomplete="username">
+    <label>Password</label><input id="l-pw" type="password" autocomplete="current-password">
+    <label>Google Authenticator code (6 digits)</label><input id="l-totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <details class="muted" style="margin-top:8px"><summary>Lost your phone? Use a recovery code instead</summary><label>Recovery code</label><input id="l-rec" placeholder="XXXX-XXXX-XXXX"></details>
+    <button class="primary" id="b-login">Log in</button>
+    <button class="ghost" id="b-show-setup">First-time setup</button>
+    <div class="msg" id="m-login"></div>
+  </section>
+
+  <section class="card hide" id="setup">
+    <h2>First-time setup (with the Owner present)</h2>
+    <p class="muted">Step 1: enter your Approver ID and the one-time setup code from the Owner, and choose your own password (at least 10 characters, letters and numbers).</p>
+    <label>Approver ID</label><input id="s-id" placeholder="APV-001">
+    <label>One-time setup code</label><input id="s-code" placeholder="XXXX-XXXX-XXXX">
+    <label>New password</label><input id="s-pw" type="password" autocomplete="new-password">
+    <label>Repeat password</label><input id="s-pw2" type="password" autocomplete="new-password">
+    <button class="primary" id="b-setup1">Continue</button>
+    <div id="s-step2" class="hide">
+      <p class="muted">Step 2: open Google Authenticator → <b>+</b> → <b>Enter a setup key</b>. Account name: your Approver ID. Key: the code below. Type: Time based.</p>
+      <div class="mono" id="s-secret"></div>
+      <label>Now type the 6-digit code shown in Google Authenticator</label><input id="s-totp" inputmode="numeric" maxlength="6">
+      <button class="primary" id="b-setup2">Finish setup</button>
+    </div>
+    <div id="s-done" class="hide">
+      <p><b>Setup complete.</b> Write these recovery codes on paper and keep them safe. Each works once if your phone is lost. They will not be shown again.</p>
+      <div class="mono" id="s-codes"></div>
+      <button class="primary" id="b-to-login">Go to login</button>
+    </div>
+    <button class="ghost" id="b-cancel-setup">Back</button>
+    <div class="msg" id="m-setup"></div>
+  </section>
+
+  <section class="hide" id="work">
+    <div class="card"><div class="toolbar"><div><h2 id="w-hello">Pending requests</h2><p class="muted" id="w-funds" style="margin:0"></p></div>
+      <div class="actions"><button class="ghost" id="b-refresh">Refresh</button><button class="ghost" id="b-logout">Log out</button></div></div>
+      <div class="summary" id="w-sum"></div>
+      <div class="msg" id="m-work"></div></div>
+    <div id="w-list"></div>
+  </section>
+</main>
+<script>
+/* JSF public portal (P28): talks to the app with fetch, without any Google account or cookie. */
+(function(){
+  var EXEC = 'https://script.google.com/macros/s/AKfycbyH4hXZYcMaFCpGCLcISk9m2t3iLg_YTEwQV2qH06r1MUS0lEW6lsSaeWtQsJoPgKkOWw/exec';
+  function runner(ok, fail){
+    return new Proxy({}, { get: function(_, k){
+      if (k === 'withSuccessHandler') return function(f){ return runner(f, fail); };
+      if (k === 'withFailureHandler') return function(f){ return runner(ok, f); };
+      return function(arg){
+        fetch(EXEC, { method: 'POST', redirect: 'follow', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: String(k), arg: arg }) })
+          .then(function(r){ if (!r.ok) throw new Error('Server ' + r.status); return r.json(); })
+          .then(function(j){ setTimeout(function(){ if (ok) ok(j); }, 0); })   // page errors are not network errors
+          .catch(function(e){ if (fail) fail({ message: 'Network problem — check the internet and try again. (' + (e && e.message || e) + ')' }); });
+      };
+    } });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var session = '';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function show(id){ ['login','setup','work'].forEach(function(x){ $(x).classList.toggle('hide', x!==id); }); }
+  function msg(id, text, ok){ var m=$(id); m.className='msg '+(ok?'ok':'err'); m.textContent=text; }
+  function call(fn, payload, done){
+    google.script.run.withSuccessHandler(function(r){ done(r||{ok:false,message:'No response'}); })
+      .withFailureHandler(function(e){ done({ok:false,message:(e&&e.message)||'Network error'}); })[fn](payload);
+  }
+  function busy(btn, on, text){ btn.disabled=on; if(text) btn.textContent=text; }
+  var KIND={IN:'Money in',OUT:'Money out',MOVE:'Transfer',MEMBER:'Member',EXIT:'Exit / death',CONTROL:'Control',MEMO:'No cash',SETUP:'Setup',OTHER:'Other'};
+  var AMT={IN:'comes in',OUT:'goes out',MOVE:'moves',EXIT:'value',MEMO:'amount',CONTROL:'amount',MEMBER:'amount',SETUP:'amount',OTHER:'amount'};
+  function taka(p){ var n=Number(p||0),neg=n<0; return (neg?'−':'')+'৳ '+(Math.abs(n)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+  function when(t){ var d=new Date(t); if(isNaN(d.getTime())) return String(t||''); return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'}); }
+  function summary(items){ var c={},inn=0,out=0; items.forEach(function(it){ var v=it.view||{kind:'OTHER'}; c[v.kind]=(c[v.kind]||0)+1; if(v.kind==='IN') inn+=Number(v.amountPaisa||0); if(v.kind==='OUT') out+=Number(v.amountPaisa||0); });
+    var h=Object.keys(c).map(function(k){ return '<span class="pill k-'+k+'">'+esc(KIND[k]||k)+': '+c[k]+'</span>'; }).join('');
+    if(inn) h+='<span class="pill k-IN">In '+taka(inn)+'</span>'; if(out) h+='<span class="pill k-OUT">Out '+taka(out)+'</span>';
+    $('w-sum').innerHTML=items.length?h:''; }
+
+  $('b-show-setup').onclick=function(){ show('setup'); };
+  $('b-cancel-setup').onclick=function(){ show('login'); };
+  $('b-to-login').onclick=function(){ show('login'); };
+
+  $('b-setup1').onclick=function(){
+    if($('s-pw').value!==$('s-pw2').value){ msg('m-setup','The two passwords are different.'); return; }
+    var b=this; busy(b,true);
+    call('apiPortalSetupStart',{approverId:$('s-id').value,setupCode:$('s-code').value,password:$('s-pw').value},function(r){
+      busy(b,false); if(!r.ok){ msg('m-setup',(r.code?r.code+': ':'')+r.message); return; }
+      $('s-secret').textContent=r.secret.replace(/(.{4})/g,'$1 ').trim(); $('s-step2').classList.remove('hide'); msg('m-setup','Password saved. Now add the key to Google Authenticator.',true);
+    });
+  };
+  $('b-setup2').onclick=function(){
+    var b=this; busy(b,true);
+    call('apiPortalSetupConfirm',{approverId:$('s-id').value,setupCode:$('s-code').value,totp:$('s-totp').value},function(r){
+      busy(b,false); if(!r.ok){ msg('m-setup',(r.code?r.code+': ':'')+r.message); return; }
+      $('s-codes').innerHTML=r.recoveryCodes.map(esc).join('<br>'); $('s-done').classList.remove('hide'); $('s-step2').classList.add('hide');
+      $('s-pw').value=''; $('s-pw2').value=''; $('s-code').value=''; msg('m-setup',r.message,true);
+    });
+  };
+  $('b-login').onclick=function(){
+    var b=this; busy(b,true);
+    call('apiPortalLogin',{approverId:$('l-id').value,password:$('l-pw').value,totp:$('l-totp').value,recoveryCode:$('l-rec').value},function(r){
+      busy(b,false); $('l-pw').value=''; $('l-totp').value=''; $('l-rec').value='';
+      if(!r.ok){ msg('m-login',(r.code?r.code+': ':'')+r.message); return; }
+      session=r.session; $('w-hello').textContent='Pending requests for '+r.displayName+' ('+r.approverId+')';
+      if(r.usedRecoveryCode) msg('m-work','You logged in with a recovery code. '+r.remainingRecoveryCodes+' left. Ask the Owner for a new setup if your phone is lost.',true);
+      show('work'); load();
+    });
+  };
+  $('b-logout').onclick=function(){ call('apiPortalLogout',{session:session},function(){ session=''; $('w-list').innerHTML=''; show('login'); }); };
+  $('b-refresh').onclick=function(){ load(); };
+
+  function load(){
+    $('w-list').innerHTML='<div class="card muted">Loading…</div>';
+    call('apiPortalPending',{session:session},function(r){
+      if(!r.ok){ if(r.code==='SESSION_EXPIRED'){ session=''; show('login'); msg('m-login','Session ended. Please log in again.'); return; } msg('m-work',(r.code?r.code+': ':'')+r.message); return; }
+      $('w-funds').textContent=r.funds.length?('Your funds: '+r.funds.map(function(f){return f.fundId+' · '+f.name+' ('+f.roles.join(', ')+')';}).join(' | ')):'You are not an approver of any fund yet.';
+      summary(r.items);
+      if(!r.items.length){ $('w-list').innerHTML='<div class="card muted">Nothing is waiting for your review. New requests appear here after the Admin submits them; press Refresh.</div>'; return; }
+      // P10 (decision X): member-import requests of one batch are reviewed together on one card.
+      var batches={}, order=[];
+      r.items.forEach(function(it,i){ var b=it.details&&it.details.importBatchId; if(b&&it.actionType==='REGISTER_MEMBER'){ var k=it.fundId+'|'+b; if(!batches[k]){batches[k]={fundId:it.fundId,fundName:it.fundName,batchId:b,maker:it.maker,items:[]};order.push(k);} batches[k].items.push(it); it._batched=true; } });
+      var batchHtml=order.map(function(k,bi){ var B=batches[k], sh=B.items.reduce(function(a,it){return a+Number(it.details.shares||0);},0);
+        return '<div class="req k-MEMBER"><div class="req-head"><div><span class="pill">New members</span><div class="req-title">সদস্য আমদানি<small>Member import: '+B.items.length+' people</small></div></div><div class="amt">'+sh+'<small>commitment shares</small></div></div>'
+          +'<div class="meta">'+esc(B.fundName)+' ('+esc(B.fundId)+') — batch '+esc(B.batchId)+', submitted by '+esc(B.maker)+'</div>'
+          +'<table class="bt"><thead><tr><th>#</th><th>Old ID</th><th>Name</th><th>Mobile</th><th>Email</th><th>Shares</th></tr></thead><tbody>'
+          +B.items.map(function(it){ var d=it.details; return '<tr><td>'+esc(String(it.requestId).slice(-3))+'</td><td>'+esc(d.oldId||'')+'</td><td>'+esc(d.displayName||'')+'</td><td>'+esc(d.mobile||'')+'</td><td>'+esc(d.email||'')+'</td><td class="n">'+esc(d.shares||'')+'</td></tr>'; }).join('')
+          +'</tbody></table><label>Your review note for the whole batch (required)</label><textarea id="bn-'+bi+'"></textarea>'
+          +'<div class="actions"><button class="ok" data-b="'+bi+'" data-bd="APPROVE">Approve all '+B.items.length+'</button><button class="no" data-b="'+bi+'" data-bd="REJECT">Reject all '+B.items.length+'</button></div><div class="msg" id="br-'+bi+'"></div></div>'; }).join('');
+      $('w-list').innerHTML=batchHtml+r.items.map(function(it,i){ if(it._batched) return '';
+        var v=it.view||{kind:'OTHER',titleBn:'',titleEn:it.actionType,rows:Object.keys(it.details).map(function(k){return [k,it.details[k]];})};
+        var dl=v.rows.map(function(r){ return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'; }).join('');
+        return '<div class="req k-'+esc(v.kind)+'"><div class="req-head"><div><span class="pill">'+esc(KIND[v.kind]||'Other')+'</span><div class="req-title">'+esc(v.titleBn||v.titleEn)+(v.titleBn?'<small>'+esc(v.titleEn)+'</small>':'')+'</div>'
+          +(v.member?'<div class="who">'+esc(v.member)+'</div>':'')+'</div>'+(v.amountPaisa!==null&&v.amountPaisa!==undefined?'<div class="amt">'+taka(v.amountPaisa)+'<small>'+esc(AMT[v.kind]||'amount')+'</small></div>':'')+'</div>'
+          +'<dl class="dl">'+dl+'</dl><div class="meta">'+(it.logoSvg?'<span class="flogo">'+it.logoSvg+'</span>':'')+esc(it.fundName)+' ('+esc(it.fundId)+') — request '+esc(it.requestId)+', submitted by '+esc(it.maker)+' on '+esc(when(it.createdAt))+'</div>'
+          +'<label for="n-'+i+'">Your review note (required)</label><textarea id="n-'+i+'"></textarea>'
+          +'<div class="actions"><button class="ok" data-i="'+i+'" data-d="APPROVE">Approve</button><button class="no" data-i="'+i+'" data-d="REJECT">Reject</button></div><div class="msg" id="r-'+i+'"></div></div>';
+      }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-bd]'),function(btn){
+        btn.onclick=function(){
+          var bi=Number(btn.getAttribute('data-b')), B=batches[order[bi]], d=btn.getAttribute('data-bd'), note=$('bn-'+bi).value.trim();
+          if(!note){ msg('br-'+bi,'Write a review note first.'); return; }
+          if(!confirm(d+' all '+B.items.length+' member registrations of batch '+B.batchId+'?')) return;
+          busy(btn,true); msg('br-'+bi,'Working… this can take a minute.',true);
+          call('apiPortalDecideBatch',{session:session,fundId:B.fundId,batchId:B.batchId,decision:d,note:note},function(x){
+            busy(btn,false);
+            if(x.ok){ var bad=x.results.filter(function(y){return !y.ok;}); msg('br-'+bi,'Done: '+x.succeeded+' of '+x.processed+(bad.length?' · problems: '+bad.map(function(y){return y.requestId.slice(-3)+' '+y.code;}).join(', '):'')+(x.remaining?' · '+x.remaining+' still waiting, press again':''),!bad.length); setTimeout(load,2500); }
+            else msg('br-'+bi,(x.code?x.code+': ':'')+x.message);
+          });
+        };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-d]'),function(btn){
+        btn.onclick=function(){
+          var i=Number(btn.getAttribute('data-i')), it=r.items[i], d=btn.getAttribute('data-d'), note=$('n-'+i).value.trim();
+          if(!note){ msg('r-'+i,'Write a review note first.'); return; }
+          if(!confirm((d==='APPROVE'?'APPROVE':'REJECT')+' request '+it.requestId+' ('+it.actionType+')?')) return;
+          busy(btn,true);
+          call('apiPortalDecide',{session:session,fundId:it.fundId,requestId:it.requestId,decision:d,note:note},function(x){
+            busy(btn,false);
+            if(x.ok){ msg('r-'+i,'Done: '+(x.status||d)+'.',true); setTimeout(load,1200); }
+            else msg('r-'+i,(x.code?x.code+': ':'')+x.message);
+          });
+        };
+      });
+    });
+  }
+  if(!(window.google&&google.script&&google.script.run)){ msg('m-login','Open this page through its portal link.'); }
+})();
+</script>
+</body>
+</html>

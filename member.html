@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="robots" content="noindex">
+<title>Member Portal / সদস্য পোর্টাল</title>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<!-- JSF P5B Member Portal (decision S): Member ID + own password (Google Authenticator optional). Own data + fund totals only. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a3d32;--ink:#17212b;--muted:#5d6a65;--line:#d9dfda;--green:#1e7a4c;--red:#b3261e;--blue:#0f5546;--brass:#a8782a;--paper:#f3f5f2}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "IBM Plex Sans","Noto Sans Bengali","Segoe UI","Nirmala UI",Arial,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:#fff;padding:18px 22px;border-bottom:3px solid var(--brass)}
+header h1{margin:0;font-size:20px}header p{margin:3px 0 0;opacity:.88;font-size:13px}
+main{max-width:860px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(23,33,43,.05)}
+h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;padding:10px;border:1px solid #c7d0ca;border-radius:7px;font:inherit}input:focus,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+button{border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:12px}
+.primary{background:var(--blue);color:#fff}.ghost{background:#fff;color:var(--navy);border:1px solid #c7d0ca}.ok{background:var(--green);color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+.msg{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px;display:none}
+.msg.err{display:block;background:#fdecee;color:#8c1d2b}.msg.ok{display:block;background:#e7f6ee;color:#0e5e38}
+.muted{color:var(--muted);font-size:13px}.mono{font-family:Consolas,monospace;font-size:16px;letter-spacing:1px;background:#eef1ef;padding:8px 10px;border-radius:8px;word-break:break-all}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.tile{border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:8px;padding:10px 12px;background:#fff}.tile .l{font-size:12px;color:var(--muted)}.tile .v{font-size:18px;font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}th{color:var(--muted);font-weight:600}
+.hide{display:none}.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{margin:0}.tabs .on{background:var(--navy);color:#fff}.bar{display:flex;align-items:flex-end;gap:4px;height:140px;margin-top:10px}.bar div{flex:1;background:#0f5546;border-radius:4px 4px 0 0;min-height:2px;position:relative}.bar span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+
+/* P18 (owner's design board): NirvorAgami palette — primary #0B6E4F / #0F9D58 / #0A4D39, base #F8FAFC / #E2E8F0, text #0F172A. */
+body{background:#F8FAFC;color:#0F172A}
+header{background:linear-gradient(115deg,#0A4D39 0%,#0B6E4F 70%,#0F9D58 100%)!important;border-bottom:4px solid #D4A72C!important}
+.mark,.pmark{width:46px!important;height:46px!important;border-radius:12px!important;border:0!important;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.mark svg,.pmark svg{display:block}
+button.ok,.ok{background:#0B6E4F;border-color:#0B6E4F}button.no,.no{background:#fff;color:#DC2626;border:1px solid #FCA5A5}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #0F9D58!important;outline-offset:1px}
+.card,.req,.box,section{border-radius:14px}
+.flogo{display:inline-grid;vertical-align:middle;margin-right:6px}.flogo svg{width:22px;height:22px}
+header{display:flex;align-items:center;gap:14px}header .htext{flex:1}
+</style>
+</head>
+<body>
+<header><div class="pmark" id="p-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 120 120" role="img" aria-label="Banyan"><circle cx="60" cy="38" r="17" fill="#FFFFFF"></circle><circle cx="42" cy="50" r="15" fill="#FFFFFF"></circle><circle cx="78" cy="50" r="15" fill="#FFFFFF"></circle><circle cx="60" cy="56" r="13" fill="#FFFFFF"></circle><circle cx="60" cy="42" r="6" fill="#E9C46A"></circle><path d="M60 64 V92" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path><path d="M36 104 Q50 104 60 92 Q70 104 84 104 M48 104 Q56 102 60 92 Q64 102 72 104" fill="none" stroke="#E9C46A" stroke-width="4.5" stroke-linecap="round"></path></svg></div><div class="htext"><h1 id="title">Member Portal</h1><p>আপনার নিজের হিসাব ও মাসিক স্টেটমেন্ট · Your own account and statement only.</p></div></header>
+<main>
+  <section class="card" id="login">
+    <h2>Log in / লগইন</h2>
+    <label>Member ID</label><input id="l-id" placeholder="NA-M001" autocomplete="username" autocapitalize="characters">
+    <label>Password / পাসওয়ার্ড</label><input id="l-pw" type="password" autocomplete="current-password">
+    <label>Google Authenticator code — only if you turned it on</label><input id="l-totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <details class="muted" style="margin-top:8px"><summary>Authenticator phone lost? Use a recovery code</summary><label>Recovery code</label><input id="l-rec" placeholder="XXXX-XXXX-XXXX"></details>
+    <button class="primary" id="b-login">Log in</button>
+    <button class="ghost" id="b-show-setup">First-time setup / প্রথমবার সেটআপ</button>
+    <div class="msg" id="m-login"></div>
+  </section>
+
+  <section class="card hide" id="setup">
+    <h2>First-time setup / প্রথমবার সেটআপ</h2>
+    <p class="muted">Type your Member ID and the one-time setup code from the fund Admin (email or in person), then choose your own password: at least 8 characters with letters and numbers. নিচের ঘরগুলো নিজে টাইপ করুন — ধূসর লেখা শুধু উদাহরণ।</p>
+    <label>Member ID</label><input id="s-id" placeholder="NA-M001" autocapitalize="characters">
+    <label>One-time setup code</label><input id="s-code" placeholder="XXXX-XXXX-XXXX">
+    <label>New password</label><input id="s-pw" type="password" autocomplete="new-password">
+    <label>Repeat password</label><input id="s-pw2" type="password" autocomplete="new-password">
+    <button class="primary" id="b-setup1">Save my password</button>
+    <button class="ghost" id="b-cancel-setup">Back</button>
+    <div class="msg" id="m-setup"></div>
+  </section>
+
+  <section class="hide" id="work">
+    <div class="tabs"><button class="ghost on" id="t-me">My account / আমার হিসাব</button><button class="ghost" id="t-fund">Fund dashboard / ফান্ডের অবস্থা</button><button class="ghost" id="b-logout">Log out</button></div>
+    <div id="v-me">
+      <div class="card">
+        <h2 id="w-hello">My account</h2><p class="muted" id="w-fund"></p>
+        <div class="grid" id="w-tiles"></div>
+        <button class="ok" id="b-pdf">Download my PDF statement</button> <button class="ghost" id="b-refresh">Refresh</button>
+        <div class="msg" id="m-work"></div>
+        <p class="muted" id="w-note"></p>
+      </div>
+      <div class="card"><h2>Value on a date / নির্দিষ্ট তারিখে মূল্য</h2><p class="muted">For example on your zakat date: units you held that day × NAV per unit of that day.</p>
+        <input type="date" id="asof-date"> <button class="ghost" id="b-asof">Show value</button><p id="asof-out"></p></div>
+      <div class="card"><h2>Contact &amp; nominees / যোগাযোগ ও নমিনি</h2><div id="w-profile"></div><p class="muted">Something wrong? Tell the fund Admin — this page cannot be edited.</p></div>
+      <div class="card"><h2>Outstanding dues / বকেয়া</h2><div id="w-dues"></div></div>
+      <div class="card"><h2>Recent payments / সাম্প্রতিক জমা</h2><div id="w-rcpt"></div></div>
+      <div class="card"><h2>Extra security (optional)</h2><p class="muted" id="w-totp-state"></p>
+        <div id="w-totp-box"><button class="ghost" id="b-totp-start">Turn on Google Authenticator</button>
+        <div id="w-totp-step" class="hide"><p class="muted">Google Authenticator → <b>+</b> → <b>Enter a setup key</b>. Name: your Member ID. Key:</p><div class="mono" id="w-totp-secret"></div><label>6-digit code</label><input id="w-totp-code" inputmode="numeric" maxlength="6"><button class="primary" id="b-totp-confirm">Turn on</button></div>
+        <div id="w-totp-codes" class="hide"><p><b>Authenticator is on.</b> Write these recovery codes on paper. Each works once if the phone is lost.</p><div class="mono" id="w-totp-list"></div></div></div>
+        <div class="msg" id="m-totp"></div></div>
+    </div>
+    <div id="v-fund" class="hide">
+      <div class="card"><h2 id="f-title">Fund dashboard</h2><p class="muted" id="f-sub"></p><div class="grid" id="f-tiles"></div>
+        <h2 style="margin-top:16px">Monthly collection (last 12 months)</h2><div class="bar" id="f-bar"></div><div style="height:22px"></div>
+        <p class="muted" id="f-note"></p><div class="msg" id="m-fund"></div></div>
+    </div>
+  </section>
+</main>
+<script>
+/* JSF public portal (P28): talks to the app with fetch, without any Google account or cookie. */
+(function(){
+  var EXEC = 'https://script.google.com/macros/s/AKfycbyH4hXZYcMaFCpGCLcISk9m2t3iLg_YTEwQV2qH06r1MUS0lEW6lsSaeWtQsJoPgKkOWw/exec';
+  function runner(ok, fail){
+    return new Proxy({}, { get: function(_, k){
+      if (k === 'withSuccessHandler') return function(f){ return runner(f, fail); };
+      if (k === 'withFailureHandler') return function(f){ return runner(ok, f); };
+      return function(arg){
+        fetch(EXEC, { method: 'POST', redirect: 'follow', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: String(k), arg: arg }) })
+          .then(function(r){ if (!r.ok) throw new Error('Server ' + r.status); return r.json(); })
+          .then(function(j){ setTimeout(function(){ if (ok) ok(j); }, 0); })   // page errors are not network errors
+          .catch(function(e){ if (fail) fail({ message: 'Network problem — check the internet and try again. (' + (e && e.message || e) + ')' }); });
+      };
+    } });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var session = '';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function bdt(p){ return '৳' + (Number(p||0)/100).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function show(id){ ['login','setup','work'].forEach(function(x){ $(x).classList.toggle('hide', x!==id); }); }
+  function msg(id, text, ok){ var m=$(id); m.className='msg '+(ok?'ok':'err'); m.textContent=text; }
+  function call(fn, payload, done){
+    google.script.run.withSuccessHandler(function(r){ done(r||{ok:false,message:'No response'}); })
+      .withFailureHandler(function(e){ done({ok:false,message:(e&&e.message)||'Network error'}); })[fn](payload);
+  }
+  function busy(btn, on, text){ btn.disabled=on; if(text) btn.textContent=text; }
+  function expired(r){ if(r&&r.code==='SESSION_EXPIRED'){ session=''; show('login'); msg('m-login','Session ended. Please log in again.'); return true; } return false; }
+
+  $('b-show-setup').onclick=function(){ show('setup'); };
+  $('b-cancel-setup').onclick=function(){ show('login'); };
+    $('b-setup1').onclick=function(){
+    if(!$('s-id').value.trim()||!$('s-code').value.trim()){ msg('m-setup','Type your Member ID and the setup code (the grey text is only an example).'); return; }
+    if($('s-pw').value!==$('s-pw2').value){ msg('m-setup','The two passwords are different.'); return; }
+    var b=this; busy(b,true);
+    call('apiMemberSetupStart',{memberId:$('s-id').value,setupCode:$('s-code').value,password:$('s-pw').value},function(r){
+      busy(b,false); if(!r.ok){ msg('m-setup',(r.code?r.code+': ':'')+r.message); return; }
+      $('s-pw').value=''; $('s-pw2').value=''; $('s-code').value=''; $('l-id').value=r.memberId; show('login'); msg('m-login','Password saved. Now log in with your Member ID and password.',true);
+    });
+  };
+  $('b-login').onclick=function(){
+    if(!$('l-id').value.trim()){ msg('m-login','Type your Member ID (the grey text is only an example).'); return; }
+    var b=this; busy(b,true);
+    call('apiMemberLogin',{memberId:$('l-id').value,password:$('l-pw').value,totp:$('l-totp').value,recoveryCode:$('l-rec').value},function(r){
+      busy(b,false); $('l-pw').value=''; $('l-totp').value=''; $('l-rec').value='';
+      if(!r.ok){ msg('m-login',(r.code?r.code+': ':'')+r.message); return; }
+      session=r.session; show('work'); tab('me');
+      if(r.usedRecoveryCode) msg('m-work','You logged in with a recovery code. '+r.remainingRecoveryCodes+' left. Ask the fund Admin for a new setup if your phone is lost.',true);
+      load();
+    });
+  };
+  $('b-logout').onclick=function(){ call('apiMemberLogout',{session:session},function(){ session=''; ['w-tiles','w-dues','w-rcpt','w-profile','f-tiles','f-bar'].forEach(function(x){$(x).innerHTML='';}); show('login'); }); };
+  function tab(t){ $('v-me').classList.toggle('hide',t!=='me'); $('v-fund').classList.toggle('hide',t!=='fund'); $('t-me').classList.toggle('on',t==='me'); $('t-fund').classList.toggle('on',t==='fund'); if(t==='fund') loadFund(); }
+  $('t-me').onclick=function(){ tab('me'); }; $('t-fund').onclick=function(){ tab('fund'); };
+  $('b-totp-start').onclick=function(){ var b=this; busy(b,true); call('apiMemberTotpStart',{session:session},function(r){ busy(b,false); if(expired(r)) return; if(!r.ok){ msg('m-totp',(r.code?r.code+': ':'')+r.message); return; } $('w-totp-secret').textContent=r.secret.replace(/(.{4})/g,'$1 ').trim(); $('w-totp-step').classList.remove('hide'); }); };
+  $('b-totp-confirm').onclick=function(){ var b=this; busy(b,true); call('apiMemberTotpConfirm',{session:session,totp:$('w-totp-code').value},function(r){ busy(b,false); if(expired(r)) return; if(!r.ok){ msg('m-totp',(r.code?r.code+': ':'')+r.message); return; } $('w-totp-step').classList.add('hide'); $('b-totp-start').classList.add('hide'); $('w-totp-list').innerHTML=r.recoveryCodes.map(esc).join('<br>'); $('w-totp-codes').classList.remove('hide'); $('w-totp-state').textContent='Google Authenticator is ON: you will need its code at every login.'; }); };
+  function loadFund(){ $('f-tiles').innerHTML='<div class="muted">Loading…</div>'; call('apiMemberFundDashboard',{session:session},function(r){ if(expired(r)) return; if(!r.ok){ msg('m-fund',(r.code?r.code+': ':'')+r.message); return; }
+    $('f-title').textContent=r.fund.name; $('f-sub').textContent=(r.fund.slogan?r.fund.slogan+' · ':'')+'Status: '+r.fund.status+' · as of '+r.asOf;
+    $('f-tiles').innerHTML=tile('Active members',r.activeMembers)+tile('Shares / capacity',r.commitmentShares+' / '+r.capacityShares)+tile('Total collected',bdt(r.totalCollectedPaisa))+tile('Share NAV',bdt(r.shareNavPaisa))+tile('NAV per unit',bdt(r.navPerUnitPaisa))+tile('Bank cash',bdt(r.bankCashPaisa))+tile('Meetup balance',bdt(r.meetupBalancePaisa))+tile('Bank interest (held separately)',bdt(r.bankInterestHeldPaisa))+tile('Investments',bdt(r.investmentCarryingPaisa));
+    var mx=Math.max.apply(null,r.monthly.map(function(m){return m.collectedPaisa;}).concat([1]));
+    $('f-bar').innerHTML=r.monthly.map(function(m){ return '<div title="'+esc(m.month+': '+bdt(m.collectedPaisa))+'" style="height:'+Math.round(m.collectedPaisa/mx*100)+'%"><span>'+esc(m.month.slice(5))+'</span></div>'; }).join('');
+    $('f-note').textContent=r.note; }); }
+  $('b-refresh').onclick=function(){ load(); };
+  $('b-asof').onclick=asOf;
+  $('b-pdf').onclick=function(){
+    var b=this; busy(b,true,'Generating PDF…');
+    call('apiMemberStatementPdf',{session:session},function(r){
+      busy(b,false,'Download my PDF statement'); if(expired(r)) return;
+      if(!r.ok||!r.base64){ msg('m-work',(r.code?r.code+': ':'')+(r.message||'PDF failed.')); return; }
+      var bin=atob(r.base64), bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})), a=document.createElement('a'); a.href=url; a.download=r.fileName||'Member_Statement.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},30000);
+      msg('m-work','Your PDF statement has been downloaded.',true);
+    });
+  };
+  function gainTile(g){ if(!g) return ''; var s=g.diffPaisa!==undefined?g.diffPaisa:g.diff, sign=s>0?'+':s<0?'−':''; return '<div class="tile"><div class="l">'+(s>=0?'Gain':'Loss')+' vs total share paid / '+(s>=0?'লাভ':'ক্ষতি')+'</div><div class="v" style="color:'+(s>0?'#15803D':s<0?'#B91C1C':'inherit')+'">'+sign+esc(bdt(Math.abs(s)))+' ('+sign+Math.abs(g.pct).toFixed(2)+'%)</div></div>'; }
+  function asOf(){ var d=$('asof-date').value, out=$('asof-out'); if(!d){ out.textContent='Choose a date first.'; return; } out.textContent='Checking…';
+    call('apiMemberValueAsOf',{session:session,date:d},function(r){ if(expired(r)) return; if(!r.ok){ out.textContent=(r.code?r.code+': ':'')+r.message; return; }
+      out.innerHTML='<b>'+esc(r.date)+':</b> '+(Number(r.units8||0)/1e8).toFixed(8)+' units × ৳'+esc(r.navPerUnit12)+' = <b>'+bdt(r.valuePaisa)+'</b><br><span class="muted">'+esc(r.note)+'</span>'; }); }
+  function tile(l,v){ return '<div class="tile"><div class="l">'+esc(l)+'</div><div class="v">'+esc(v)+'</div></div>'; }
+  function load(){
+    $('w-tiles').innerHTML='<div class="muted">Loading…</div>';
+    call('apiMemberSummary',{session:session},function(r){
+      if(expired(r)) return; if(!r.ok){ msg('m-work',(r.code?r.code+': ':'')+r.message); return; }
+      $('title').textContent='Member Portal — '+r.fund.name; if(r.fund.logoSvg)$('p-logo').innerHTML=r.fund.logoSvg; $('w-hello').textContent=r.member.name+' ('+r.member.memberId+')';
+      $('w-fund').textContent=r.fund.fundId+' · '+r.fund.name+(r.fund.slogan?' · '+r.fund.slogan:'')+' · Status: '+r.member.status;
+      var m=r.money;
+      $('w-tiles').innerHTML=tile('Commitment shares',r.member.committedShares)+tile('Monthly Share + Meetup',bdt(m.monthlySharePaisa)+' + '+bdt(m.monthlyMeetupPaisa))+tile('Share paid (total)',bdt(m.sharePaidPaisa))+tile('Meetup paid (total)',bdt(m.meetupPaidPaisa))
+        +tile('Outstanding due',bdt(m.totalDuePaisa))+tile('Share advance',bdt(m.advancePaisa))+tile('Units',(Number(m.units8||0)/1e8).toFixed(8))+tile('Indicative value',bdt(m.indicativeValuePaisa))+gainTile(m.gain)+(m.navPerUnit12?tile('NAV per unit (12 dp)','৳'+String(m.navPerUnit12).replace(/\B(?=(\d{3})+(?!\d)\.)/g,',')):'');
+      $('w-note').textContent=r.note+' As of '+r.generatedAt+'.';
+      var c=r.contact||{}; $('w-profile').innerHTML='<table><tr><th>Mobile</th><td>'+esc(c.mobile||'—')+'</td></tr><tr><th>Email</th><td>'+esc(c.email||'—')+'</td></tr><tr><th>Address</th><td>'+esc(c.address||'—')+'</td></tr></table>'+((r.nominees||[]).length?'<table style="margin-top:10px"><tr><th>Nominee</th><th>Relation</th><th>Mobile</th><th>Share</th><th>NID</th></tr>'+r.nominees.map(function(n){return '<tr><td>'+esc(n.name)+'</td><td>'+esc(n.relation)+'</td><td>'+esc(n.mobile||'—')+'</td><td>'+esc(n.sharePercent)+'%</td><td>'+(n.nidLast4?'****'+esc(n.nidLast4):'—')+'</td></tr>';}).join('')+'</table>':'<p class="muted">No nominee recorded yet. Please tell the fund Admin.</p>');
+      $('w-totp-state').textContent=r.authenticatorOn?'Google Authenticator is ON: you need its code at every login.':'Your account uses Member ID + password. You may turn on Google Authenticator for extra safety.'; $('b-totp-start').classList.toggle('hide',!!r.authenticatorOn);
+      $('w-dues').innerHTML=r.dues.length?'<table><tr><th>Month</th><th>Category</th><th>Outstanding</th></tr>'+r.dues.map(function(d){return '<tr><td>'+esc(d.month)+'</td><td>'+esc(d.category)+'</td><td>'+bdt(d.balancePaisa)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No outstanding due. ধন্যবাদ!</p>';
+      $('w-rcpt').innerHTML=r.receipts.length?'<table><tr><th>Date</th><th>Amount</th><th>Allocation</th><th>Status</th></tr>'+r.receipts.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+bdt(x.amountPaisa)+'</td><td>'+esc(x.allocation)+'</td><td>'+esc(x.status)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No payment recorded yet.</p>';
+    });
+  }
+  if(!(window.google&&google.script&&google.script.run)){ msg('m-login','Open this page through its portal link.'); }
+})();
+</script>
+</body>
+</html>
