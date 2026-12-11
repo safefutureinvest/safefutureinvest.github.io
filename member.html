@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <!-- JSF P5B Member Portal (decision S): Member ID + own password (Google Authenticator optional). Own data + fund totals only. -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- P31: fonts load without holding up the first paint -->
 <style>
 :root{--navy:#0a3d32;--ink:#17212b;--muted:#5d6a65;--line:#d9dfda;--green:#1e7a4c;--red:#b3261e;--blue:#0f5546;--brass:#a8782a;--paper:#f3f5f2}
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 "IBM Plex Sans","Noto Sans Bengali","Segoe UI","Nirmala UI",Arial,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
@@ -145,12 +145,12 @@ header{display:flex;align-items:center;gap:14px}header .htext{flex:1}
   $('b-login').onclick=function(){
     if(!$('l-id').value.trim()){ msg('m-login','Type your Member ID (the grey text is only an example).'); return; }
     var b=this; busy(b,true);
-    call('apiMemberLogin',{memberId:$('l-id').value,password:$('l-pw').value,totp:$('l-totp').value,recoveryCode:$('l-rec').value},function(r){
+    call('apiMemberLogin',{memberId:$('l-id').value,password:$('l-pw').value,totp:$('l-totp').value,recoveryCode:$('l-rec').value,withSummary:true},function(r){
       busy(b,false); $('l-pw').value=''; $('l-totp').value=''; $('l-rec').value='';
       if(!r.ok){ msg('m-login',(r.code?r.code+': ':'')+r.message); return; }
       session=r.session; show('work'); tab('me');
       if(r.usedRecoveryCode) msg('m-work','You logged in with a recovery code. '+r.remainingRecoveryCodes+' left. Ask the fund Admin for a new setup if your phone is lost.',true);
-      load();
+      firstPage=r.summary||null; load();
     });
   };
   $('b-logout').onclick=function(){ call('apiMemberLogout',{session:session},function(){ session=''; ['w-tiles','w-dues','w-rcpt','w-profile','f-tiles','f-bar'].forEach(function(x){$(x).innerHTML='';}); show('login'); }); };
@@ -181,9 +181,10 @@ header{display:flex;align-items:center;gap:14px}header .htext{flex:1}
     call('apiMemberValueAsOf',{session:session,date:d},function(r){ if(expired(r)) return; if(!r.ok){ out.textContent=(r.code?r.code+': ':'')+r.message; return; }
       out.innerHTML='<b>'+esc(r.date)+':</b> '+(Number(r.units8||0)/1e8).toFixed(8)+' units × ৳'+esc(r.navPerUnit12)+' = <b>'+bdt(r.valuePaisa)+'</b><br><span class="muted">'+esc(r.note)+'</span>'; }); }
   function tile(l,v){ return '<div class="tile"><div class="l">'+esc(l)+'</div><div class="v">'+esc(v)+'</div></div>'; }
+  var firstPage=null;   // P31: the login answer already holds the first summary
   function load(){
     $('w-tiles').innerHTML='<div class="muted">Loading…</div>';
-    call('apiMemberSummary',{session:session},function(r){
+    var got=function(r){
       if(expired(r)) return; if(!r.ok){ msg('m-work',(r.code?r.code+': ':'')+r.message); return; }
       $('title').textContent='Member Portal — '+r.fund.name; if(r.fund.logoSvg)$('p-logo').innerHTML=r.fund.logoSvg; $('w-hello').textContent=r.member.name+' ('+r.member.memberId+')';
       $('w-fund').textContent=r.fund.fundId+' · '+r.fund.name+(r.fund.slogan?' · '+r.fund.slogan:'')+' · Status: '+r.member.status;
@@ -195,7 +196,9 @@ header{display:flex;align-items:center;gap:14px}header .htext{flex:1}
       $('w-totp-state').textContent=r.authenticatorOn?'Google Authenticator is ON: you need its code at every login.':'Your account uses Member ID + password. You may turn on Google Authenticator for extra safety.'; $('b-totp-start').classList.toggle('hide',!!r.authenticatorOn);
       $('w-dues').innerHTML=r.dues.length?'<table><tr><th>Month</th><th>Category</th><th>Outstanding</th></tr>'+r.dues.map(function(d){return '<tr><td>'+esc(d.month)+'</td><td>'+esc(d.category)+'</td><td>'+bdt(d.balancePaisa)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No outstanding due. ধন্যবাদ!</p>';
       $('w-rcpt').innerHTML=r.receipts.length?'<table><tr><th>Date</th><th>Amount</th><th>Allocation</th><th>Status</th></tr>'+r.receipts.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+bdt(x.amountPaisa)+'</td><td>'+esc(x.allocation)+'</td><td>'+esc(x.status)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No payment recorded yet.</p>';
-    });
+    };
+    if(firstPage){ var fp=firstPage; firstPage=null; got(fp); return; }
+    call('apiMemberSummary',{session:session},got);
   }
   if(!(window.google&&google.script&&google.script.run)){ msg('m-login','Open this page through its portal link.'); }
 })();

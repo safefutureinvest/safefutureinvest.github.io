@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- JSF P4B Approver Portal: password + Google Authenticator; Approve / Reject only. -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- P31: fonts load without holding up the first paint -->
 <style>
 /* P12 "Ledger & Brass" theme (shared with the Admin app and Member Portal) */
 :root{--ink:#17212b;--muted:#5d6a65;--paper:#f3f5f2;--surface:#fff;--line:#d9dfda;--line2:#c7d0ca;--primary:#0f5546;--primary-ink:#0a3d32;--brass:#a8782a;
@@ -172,20 +172,21 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #0F9D58!import
   };
   $('b-login').onclick=function(){
     var b=this; busy(b,true);
-    call('apiPortalLogin',{approverId:$('l-id').value,password:$('l-pw').value,totp:$('l-totp').value,recoveryCode:$('l-rec').value},function(r){
+    call('apiPortalLogin',{approverId:$('l-id').value,password:$('l-pw').value,totp:$('l-totp').value,recoveryCode:$('l-rec').value,withPending:true},function(r){
       busy(b,false); $('l-pw').value=''; $('l-totp').value=''; $('l-rec').value='';
       if(!r.ok){ msg('m-login',(r.code?r.code+': ':'')+r.message); return; }
       session=r.session; $('w-hello').textContent='Pending requests for '+r.displayName+' ('+r.approverId+')';
       if(r.usedRecoveryCode) msg('m-work','You logged in with a recovery code. '+r.remainingRecoveryCodes+' left. Ask the Owner for a new setup if your phone is lost.',true);
-      show('work'); load();
+      show('work'); firstPage=r.pending||null; load();
     });
   };
   $('b-logout').onclick=function(){ call('apiPortalLogout',{session:session},function(){ session=''; $('w-list').innerHTML=''; show('login'); }); };
   $('b-refresh').onclick=function(){ load(); };
 
+  var firstPage=null;   // P31: the login answer already holds the first list
   function load(){
     $('w-list').innerHTML='<div class="card muted">Loading…</div>';
-    call('apiPortalPending',{session:session},function(r){
+    var got=function(r){
       if(!r.ok){ if(r.code==='SESSION_EXPIRED'){ session=''; show('login'); msg('m-login','Session ended. Please log in again.'); return; } msg('m-work',(r.code?r.code+': ':'')+r.message); return; }
       $('w-funds').textContent=r.funds.length?('Your funds: '+r.funds.map(function(f){return f.fundId+' · '+f.name+' ('+f.roles.join(', ')+')';}).join(' | ')):'You are not an approver of any fund yet.';
       summary(r.items);
@@ -235,7 +236,9 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #0F9D58!import
           });
         };
       });
-    });
+    };
+    if(firstPage){ var fp=firstPage; firstPage=null; got(fp); return; }
+    call('apiPortalPending',{session:session},got);
   }
   if(!(window.google&&google.script&&google.script.run)){ msg('m-login','Open this page through its portal link.'); }
 })();
